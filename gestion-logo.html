@@ -94,7 +94,7 @@ img.prev{max-width:120px;max-height:170px;border-radius:8px;border:1px solid var
   <label>Couverture du tome (image)</label>
   <input type="file" id="fCov" accept="image/*">
   <img id="covPrev" class="prev hide" alt="">
-  <label>Vidéo de 5 secondes (mp4, 700 Ko maximum)</label>
+  <label>Vidéo du tome (n’importe quelle taille : coupée à 5 secondes et réduite toute seule)</label>
   <input type="file" id="fVid" accept="video/mp4,video/*">
   <div id="vidInfo" class="mut"></div>
   <div class="row" style="margin-top:16px">
@@ -307,18 +307,35 @@ function statusTxt(){
   $('vidInfo').textContent='';
 }
 function readDataURL(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result);};r.onerror=function(){rej(new Error('Lecture du fichier impossible'));};r.readAsDataURL(f);});}
+var fvBusy=false;
 $('fVid').onchange=function(){
   var f=this.files&&this.files[0];newVid=null;
   if(!f){statusTxt();return;}
-  readDataURL(f).then(function(d){
+  if(fvBusy)return;
+  fvBusy=true;$('fVid').disabled=true;$('bSave').disabled=true;
+  function endB(){fvBusy=false;$('fVid').disabled=false;$('bSave').disabled=false;}
+  function bad(m){$('fVid').value='';say('emsg',m,'bad');statusTxt();}
+  function keep(d){
     if(d.indexOf('data:video')!==0)d='data:video/mp4;base64,'+d.split(',')[1];
-    if(d.length>MAXVID){
-      $('fVid').value='';
-      say('emsg','Cette vidéo est trop lourde ('+kb(f.size)+' Ko). Maximum : 700 Ko. Fais une vidéo plus courte ou plus légère (5 secondes).','bad');
-      statusTxt();return;
+    if(d.length>MAXVID){bad('Après réduction, la vidéo pèse encore '+kb(d.length*0.75)+' Ko. Essaie une vidéo plus courte.');return;}
+    newVid=d;delVid=false;statusTxt();
+  }
+  tbMeta(f).then(function(dur){
+    if(dur>0&&dur<=5.3&&f.size<=600*1024){
+      return readDataURL(f).then(function(d){keep(d);say('emsg','Vidéo prête ('+kb(f.size)+' Ko). Touche « Enregistrer le tome ».','ok');});
     }
-    say('emsg','');newVid=d;delVid=false;statusTxt();
-  }).catch(function(e){say('emsg',esc(e.message),'bad');});
+    say('emsg','Je prépare la vidéo : coupée à 5 secondes et réduite. Ça dure à peu près 5 secondes. <b>Reste sur cette page, écran allumé.</b> <span id="fvPct">0 %</span>','info');
+    return tbCompress(f,function(p){var e=$('fvPct');if(e)e.textContent=p+' %';},5,450000).then(function(r){
+      return readDataURL(r.blob).then(function(d){
+        keep(d);
+        if(newVid){var warn=r.mime.indexOf('mp4')<0?' Format WebM : si un visiteur sur iPhone ne voit pas la vidéo, refais-la dans CapCut en MP4.':'';
+          say('emsg','Vidéo prête ('+kb(r.blob.size)+' Ko'+(r.cut?', les 5 premières secondes gardées':'')+'). Touche « Enregistrer le tome ».'+warn,'ok');}
+      });
+    });
+  }).catch(function(e){
+    if(e.message==='nosupport')bad('Ce navigateur ne sait pas réduire la vidéo. Dans CapCut, coupe-la à 5 secondes et exporte en qualité moyenne, puis recommence.');
+    else bad(esc(e.message));
+  }).then(endB);
 };
 function shrinkImage(f){
   return new Promise(function(res,rej){
@@ -484,7 +501,7 @@ function tbMeta(f){return new Promise(function(res){
   v.preload='metadata';v.onloadedmetadata=function(){end(isFinite(v.duration)?v.duration:0);};v.onerror=function(){end(0);};
   setTimeout(function(){end(0);},8000);v.src=u;
 });}
-function tbCompress(f,onProg){
+function tbCompress(f,onProg,SEC,TGT){SEC=SEC||TBSEC;TGT=TGT||TBTARGET;
   return new Promise(function(res,rej){
     var mime=ecMime();
     var cv=document.createElement('video');
@@ -499,8 +516,8 @@ function tbCompress(f,onProg){
     cv.onloadedmetadata=function(){
       var vw=cv.videoWidth,vh=cv.videoHeight,dur=cv.duration;
       if(!vw||!vh||!isFinite(dur)||dur<=0){fail('Cette vidéo n’est pas lisible par ce téléphone.');return;}
-      var T=Math.min(dur,TBSEC),W=360,H=540;
-      var vbps=Math.floor(TBTARGET*8/T-56000);vbps=Math.max(150000,Math.min(1500000,vbps));
+      var T=Math.min(dur,SEC),W=360,H=540;
+      var vbps=Math.floor(TGT*8/T-56000);vbps=Math.max(150000,Math.min(1500000,vbps));
       var cn=document.createElement('canvas');cn.width=W;cn.height=H;var cx=cn.getContext('2d');
       var st=cn.captureStream(24);
       try{
@@ -512,7 +529,7 @@ function tbCompress(f,onProg){
       var ch=[];
       rec.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data);};
       rec.onstop=function(){
-        if(done)return;var cut=dur>TBSEC+0.3;var m=(rec.mimeType||mime).split(';')[0];
+        if(done)return;var cut=dur>SEC+0.3;var m=(rec.mimeType||mime).split(';')[0];
         var blob=new Blob(ch,{type:m});clean();res({blob:blob,w:W,h:H,dur:T,cut:cut,mime:m});
       };
       rec.start(500);
