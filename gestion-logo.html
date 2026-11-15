@@ -83,10 +83,10 @@ img.prev{max-width:120px;max-height:170px;border-radius:8px;border:1px solid var
  <div class="card hide" id="ed">
   <h2 id="edT">Tome</h2>
   <div id="edStatus" class="mut"></div>
-  <label>Titre du tome (facultatif)</label>
-  <input type="text" id="fTitle" placeholder="Ex. Les ombres du périph">
+  <label>Titre du tome (proposé d’après ta bible, tu peux le changer)</label>
+  <input type="text" id="fTitle" list="dlT" autocomplete="off" placeholder="Titre du tome"><datalist id="dlT"></datalist>
   <label>Auteur / sous-titre (facultatif)</label>
-  <input type="text" id="fSub" placeholder="Laisse vide pour garder celui de la série">
+  <input type="text" id="fSub" autocomplete="off" placeholder="Laisse vide pour garder celui de la série">
   <label>Lien FlipHTML5 (bouton « Lire »)</label>
   <input type="url" id="fFlip" placeholder="https://online.fliphtml5.com/…">
   <label>Lien Amazon (bouton « Acheter »)</label>
@@ -132,8 +132,24 @@ img.prev{max-width:120px;max-height:170px;border-radius:8px;border:1px solid var
   <div id="amMsg"></div>
  </div>
 
+
  <div class="card">
-  <h2>6 · Vidéo du grand écran</h2>
+  <h2>6 · Vidéos des tableaux</h2>
+  <p class="mut" style="margin-top:0">La vidéo qui démarre quand le visiteur se place devant un tableau de la salle. Mets <b>n’importe quelle vidéo</b> : elle est <b>coupée à 7 secondes</b> et <b>réduite toute seule</b> si elle est trop lourde. Le son est gardé. Ce n’est pas la tablette : c’est le tableau lui-même.</p>
+  <label>Quel tableau ?</label>
+  <select id="tbSel"></select>
+  <div id="tbStatus" class="mut" style="margin-top:8px">Vérification…</div>
+  <label>Fichier vidéo (n’importe quelle taille)</label>
+  <input type="file" id="tbFile" accept="video/*">
+  <video id="tbPrev" class="hide" controls playsinline style="width:100%;max-width:220px;border-radius:10px;margin-top:10px;background:#000"></video>
+  <div id="tbInfo" class="mut"></div>
+  <div class="row" style="margin-top:12px"><button id="tbSave" style="flex:1">Envoyer la vidéo</button><button id="tbDel" class="bad">Retirer la vidéo</button></div>
+  <div id="tbMsg"></div>
+  <p class="mut" style="margin-bottom:0">Tableaux avec vidéo : <span id="tbList">…</span></p>
+ </div>
+
+ <div class="card">
+  <h2>7 · Vidéo du grand écran</h2>
   <p class="mut" style="margin-top:0">La vidéo de présentation des auteurs, jouée sur le grand écran du fond. Elle peut être <b>carrée (1:1)</b> ou <b>large (16:9)</b>. Si elle pèse plus de <b>3,9 Mo</b>, elle est <b>réduite automatiquement</b> (60 secondes maximum, ça prend à peu près la durée de la vidéo). Sans vidéo ajoutée, la vidéo d’origine est gardée.</p>
   <div id="ecStatus" class="mut">Vérification…</div>
   <label>Fichier vidéo (mp4)</label>
@@ -146,7 +162,7 @@ img.prev{max-width:120px;max-height:170px;border-radius:8px;border:1px solid var
 
 
  <div class="card">
-  <h2>7 · Vidéo des poissons (grand écran, 2e rideau)</h2>
+  <h2>8 · Vidéo des poissons (grand écran, 2e rideau)</h2>
   <p class="mut" style="margin-top:0">La vidéo jouée sur le grand écran du fond quand le rideau se <b>rouvre</b>, à la place des poissons. Elle peut être <b>carrée (1:1)</b> ou <b>large (16:9)</b>. Si elle pèse plus de <b>3,9 Mo</b>, elle est <b>réduite automatiquement</b> (60 secondes maximum). Sans vidéo ajoutée, les <b>poissons</b> restent.</p>
   <div id="aqStatus" class="mut">Vérification…</div>
   <label>Fichier vidéo (mp4)</label>
@@ -168,6 +184,8 @@ img.prev{max-width:120px;max-height:170px;border-radius:8px;border:1px solid var
 var OWNER='le.cercle.des.plumes2026@gmail.com';
 var CFG={apiKey:"AIzaSyBrZoKLbpBnC8imvSvlqTDUYyQ3gKwgA8k",authDomain:"le-cercle-des-plumes.firebaseapp.com",projectId:"le-cercle-des-plumes",storageBucket:"le-cercle-des-plumes.firebasestorage.app",messagingSenderId:"957297324221",appId:"1:957297324221:web:2db1cd500088a8af8307d4"};
 var SERIES=[['brutale','Brutale'],['conflit','Conflit radical'],['lignees','Les lignées maudites'],['masque','Sous le masque'],['vendeur','Vendeur d’illusions'],['nour','NØUR']];
+var TIT={"brutale":{"1":"Les Ombres du Périph","2":"Panique sur la ligne 13","3":"Le Corbeau de la rue du Bastion","4":"Nuit Blanche à Vitry","5":"Le Silence des Docks","6":"Zéro Filtre sur la Tess","7":"Zénith Rouge dans les Quartiers Nord de Marseille","8":"Échec à la Reine","9":"Trap, Stups et Baston","10":"Haute Trahison au Palais","11":"La Dalle de Bron à Bout de Souffle","12":"Chinatown, Aller Simple","13":"Snapchat en Direct du 93","14":"Marseille Connection : Le Retour","15":"Ghosting Mortel","16":"Boulevard des Illusions","17":"Trafic Express au Mirail","18":"Central Park Crépuscule","19":"Le Prix d'un Feat","20":"Le Dossier Noir de la République","21":"Nuit Électrique à la Villeneuve","22":"Fugue Urbaine","23":"L'Affaire du Quai des Orfèvres","24":"Course-Poursuite au 9-3","25":"Bas les Masques à Marseille","26":"Faux Profil, Vraie Balle","27":"Manhattan Express","28":"Règlement de Comptes à l'Alma","29":"La Rue ne Pardonne Pas","30":"Scandale au Faubourg","31":"Gamos Volé sur les Bords de Seine à Grigny","32":"Trap Game Mortel","33":"BMW sous Tension","34":"Ombre et Fumée à Fives","35":"Le Clan des Ombres","36":"Cartes sur Table","37":"Alerte Rouge à Roissy","38":"Panique à Quartier-Neuf","39":"Menace sur le Vieux-Port","40":"Le Syndrome de Stockholm","41":"Terminus Gare de l'Est","42":"L'Or du Rhin","43":"Traque sous les Tropiques","44":"Liaison Dangereuse à Genève","45":"Règlement de Comptes au Soleil","46":"Connexion Espagnole","47":"Le Sceau du Secret","48":"L'Enfer du Nord","49":"Guet-Apens à Bruxelles","50":"Brutale : Le Crépuscule des Dieux"},"conflit":{"1":"Code d'Impact","2":"Alerte à la DGSE","3":"Traque en Mer Noire","4":"Le Protocole de Berlin","5":"Représailles à Bogota","6":"Infiltration à la City","7":"Zone Rouge à Djibouti","8":"Menace sur l'Élysée","9":"Bastion Sibérien","10":"Les Docks de l'Angoisse","11":"Opération Acropole","12":"Le Réseau de l'Ombre","13":"Chasse à l'Homme au Groenland","14":"Guet-Apens à Tokyo","15":"Trafic de Haut Vol","16":"Double Jeu à Genève","17":"Alerte à la Mine","18":"Coup d'État Virtuel","19":"Piège en Haute Mer","20":"Le Dossier Noir de l'OTAN","21":"Traque à Taïwan","22":"Cargo Fantôme","23":"L'Affaire de l'Île Longue","24":"Commando à Corfou","25":"Menace sur le Satellite","26":"Sabotage au Texas","27":"Le Piège de Dubaï","28":"Assaut à Manille","29":"Conflit à Chypre","30":"Cyber-Guerre en Estonie","31":"L'Ombre du Cartel","32":"Le Vol du Faucon","33":"Opération Canal de Suez","34":"Traque à Madagascar","35":"Code de Tir Brisé","36":"Guet-Apens à Séoul","37":"Embargo à Panama","38":"Menace sur le Pipeline","39":"Infiltration à Wall Street","40":"Le Protocole de la Mer du Nord","41":"Sabotage Nucléaire au Cap","42":"Piège à Gibraltar","43":"Conflit à l'Ambassade","44":"Le Faucon d'Ankara","45":"Or Noir au Nigeria","46":"Menace Cyber à Genève","47":"Traque à Casablanca","48":"Conflit à la Frontière","49":"Alerte Rouge à Toulon","50":"Conflit Radical : L'Assaut Final"},"masque":{"1":"La Dame qui regarde","2":"La Voisine","3":"La Belle-mère","4":"Ma Meilleure Amie","5":"La Remplaçante","6":"L'Infirmière de Nuit","7":"La Colocataire","8":"La Femme du Capitaine","9":"La Baby-sitter d'Été","10":"La Photographe","11":"La Locataire du Dessus","12":"La Nouvelle Collègue","13":"La Marraine","14":"La Fille du Voisin","15":"L'Assistante Personnelle","16":"La Sœur Jumelle","17":"La Dame du Refuge","18":"La Gouvernante de l'Hiver","19":"La Correspondante","20":"La Cliente du Mardi","21":"La Demoiselle d'Honneur","22":"La Locataire Précédente","23":"La Fille au Pair","24":"La Voix dans l'Interphone","25":"La Copropriétaire","26":"La Doublure","27":"La Monitrice de Colonie","28":"La Nouvelle du Village","29":"La Testataire","30":"La Chambre d'Amis","31":"L'Ex-Belle-Sœur","32":"La Monitrice de Ski","33":"La Chef de Chantier","34":"La Remplaçante de Garde","35":"La Dame de Compagnie","36":"La Correctrice","37":"La Monitrice de Natation","38":"La Fleuriste du Coin","39":"La Nourrice de Nuit","40":"La Monitrice d'Équitation","41":"La Standardiste","42":"La Bibliothécaire","43":"La Monitrice de Camping","44":"L'Ancienne Élève","45":"La Traductrice","46":"La Monitrice de Colo d'Hiver","47":"La Factrice","48":"La Monitrice de Crèche","49":"La Nouvelle du Service","50":"La Dernière Locataire"},"lignees":{"1":"Le Sang des Héritiers","2":"La Seconde Épouse","3":"Les Enfants de l'Ombre","4":"Le Testament de Cire","5":"Le Secret des de Condé","6":"La Fille Cachée","7":"Les Runes de la Falaise","8":"Le Silence de l'Abbaye","9":"Le Portrait Sanglant","10":"Les Cendres du Passé","11":"La Crypte des Ancêtres","12":"Le Poison de la Couronne","13":"La Chapelle Oubliée","14":"L'Héritière de Verre","15":"Le Pacte du Moulin","16":"Les Visages de Cire","17":"Le Maître du Domaine","18":"La Malédiction de Vigny","19":"Les Clés du Caveau","20":"Le Manuscrit Brûlé","21":"La Dalle du Puits","22":"Le Mas des Oliviers","23":"L'Ombre du Chasseur","24":"La Lignée Brisée","25":"Le Secret des Marais","26":"Les Pierres Noires","27":"Le Voile de la Mariée","28":"L'Île des Morts","29":"Le Pavillon des Singes","30":"La Dernière Note","31":"L'Hôtel du Lion d'Or","32":"Le Maître des Poupées","33":"Les Serres d'Hiver","34":"La Clinique des Roses","35":"La Toile d'Araignée","36":"La Demeure des Sables","37":"Le Secret des de l'Alba","38":"L'Usine Fantôme","39":"La Nuit des Masques","40":"Le Troisième Enfant","41":"La Fille de l'Eau","42":"Le Secret des Brodeuses","43":"Le Caveau des de Maistre","44":"La Vigne du Diable","45":"L'Ombre du Beffroi","46":"Le Trésor des de Bourbon","47":"La Clinique sur l'Eau","48":"Les Disparus de l'Erdre","49":"Le Masque d'Ivoire","50":"Le Dernier de la Lignée"},"vendeur":{"1":"Captive de son Empire","2":"L'Héritier sans Pitié","3":"Dangereux Mensonge","4":"Le Chantage du Milliardaire","5":"Piégée par le Tsar","6":"La Cage de Velours","7":"Cruelle Obsession","8":"Sous l'Emprise du Maître","9":"Vengeance Place Vendôme","10":"L'Élite de Minuit","11":"Pacte avec le Prédateur","12":"Le Prix du Silence","13":"Sombre Roi","14":"Captive du Hacker","15":"La Couronne de Pépites","16":"Dangereuse Symphonie","17":"La Captive du Haras","18":"Possession Exclusive","19":"L'Héritage Interdit","20":"Glacial Tête-à-Tête","21":"Les Griffes du Pouvoir","22":"Jeux de Dupes","23":"L'Ombre du Parrain","24":"Sombre et Fortuné","25":"Le Piège de Marbre","26":"L'Ombre de l'Architecte","27":"Les Secrets du Domaine","28":"Cruelle Alliance","29":"Captive de la Nuit","30":"Obsession Glaciale","31":"Le Prix de l'Arrogance","32":"Dangereux Secrets","33":"Le Maître du Jeu","34":"Sous l'Emprise de l'Élite","35":"Captive du Tsar de la Tech","36":"Le Sceau de l'Emprise","37":"Cruelle Mélodie","38":"L'Ombre de l'Héritier","39":"Possession Place des Vosges","40":"Le Prix du Chantage","41":"Sombre Alliance Financière","42":"Captive du Maître des Médias","43":"L'Emprise de Marbre","44":"Obsession au Marais","45":"Sous l'Emprise du Milliardaire Rouge","46":"Dangereuse Proximité Domotique","47":"Le Piège de la Joaillerie","48":"Cruel Chantage à Chantilly","49":"L'Ombre du Créateur","50":"Dans l'Ombre de l'Élite : Le Grand Final"},"nour":{"1":"Le 47e vœu"}};
+var AUT={brutale:"Mike V.",conflit:"Mike V.",lignees:"Léa Norand",masque:"Léa Norand",vendeur:"Axelle Vance",nour:"NØUR"};
 var MAXVID=1000000; // taille max du texte encodé (≈ 740 Ko de vidéo réelle)
 function $(i){return document.getElementById(i);}
 function show(id,on){$(id).classList.toggle('hide',!on);}
@@ -211,7 +229,7 @@ auth.onAuthStateChanged(function(u){
   }
   show('vLogin',false);show('vMain',true);
   $('who').textContent=u.email;
-  buildTabs();buildVisSel();loadSeries(cur);musLoadAll();amInit();ecStatus();aqStatus();
+  buildTabs();buildVisSel();loadSeries(cur);musLoadAll();amInit();ecStatus();aqStatus();tbInit();
 });
 
 /* ---------- séries ---------- */
@@ -263,11 +281,12 @@ function drawGrid(){
 
 /* ---------- éditeur de tome ---------- */
 function kb(n){return Math.round(n/1024);}
+function fillTitres(){var d=$('dlT');d.innerHTML='';var t=TIT[cur]||{};Object.keys(t).sort(function(a,b){return a-b;}).forEach(function(k){var o=document.createElement('option');o.value=t[k];o.label='Tome '+k;d.appendChild(o);});}
 function openEd(n){
   selN=n;newVid=null;newCov=null;delVid=false;delCov=false;
   var x=tomes[n]||null;
   $('edT').textContent='Tome '+n+' · '+(SERIES.filter(function(s){return s[0]===cur;})[0][1]);
-  $('fTitle').value=x?x.title||'':'';$('fSub').value=x?x.sub||'':'';
+  fillTitres();$('fTitle').value=x?(x.title||''):((TIT[cur]&&TIT[cur][n])||'');$('fSub').value=x?(x.sub||''):'';$('fSub').placeholder='Laisse vide : « '+(AUT[cur]||'l’auteur de la série')+' » sera gardé';
   $('fFlip').value=x?x.flip||'':'';$('fAmz').value=x?x.amz||'':'';
   $('fCov').value='';$('fVid').value='';
   show('covPrev',false);$('covPrev').removeAttribute('src');
@@ -438,6 +457,139 @@ $('amSave').onclick=function(){
   db.collection('series').doc('salle').set({lum:AM.lum,r:AM.r,g:AM.g,b:AM.b,dimv:AM.dimv,updated:Date.now()},{merge:true}).then(function(){
     say('amMsg','Ambiance enregistrée. Elle apparaît dans la visite au prochain chargement.','ok');
   }).catch(function(e){say('amMsg',esc(errTxt(e)),'bad');}).then(function(){$('amSave').disabled=false;});
+};
+
+
+/* ---------- vidéos des tableaux (series/tableau_<id> + media/tableau_<id>_0..n) ---------- */
+var TBL=[['brutale','Brutale · Mike V.'],['lignees','Les lignées maudites · Léa Norand'],['vendeur','Vendeur d’illusions · Axelle Vance'],['conflit','Conflit radical · Mike V.'],['nour','NØUR · Le 47e vœu'],['masque','Sous le masque · Léa Norand'],['nouvg','Nouveautés · tableau de gauche'],['nouvd','Nouveautés · tableau de droite']];
+var TBCH=880000,TBMAX=12,TBSEC=7,TBTARGET=650000,TBRAW=TBCH*TBMAX*0.75,tbCur='brutale',tbData=null,tbSt={},tbBusy=false;
+function tbName(id){for(var i=0;i<TBL.length;i++)if(TBL[i][0]===id)return TBL[i][1];return id;}
+function tbShow(){
+  var s=tbSt[tbCur]?'Vidéo en ligne sur ce tableau ('+(tbSt[tbCur].kb||'?')+' Ko).':(tbCur==='brutale'?'Pas de vidéo à toi : la vidéo d’origine de Brutale est utilisée.':'Pas de vidéo sur ce tableau.');
+  if(tbData)s+=' Nouvelle vidéo prête à envoyer ('+kb(tbData.length*0.75)+' Ko).';
+  $('tbStatus').textContent=s;
+  var l=TBL.filter(function(t){return tbSt[t[0]];}).map(function(t){return t[1].split(' · ')[0]+(t[0]==='nouvg'?' (g)':t[0]==='nouvd'?' (d)':'');});
+  $('tbList').textContent=l.length?l.join(', '):'aucun pour l’instant.';
+}
+function tbInit(){
+  var s=$('tbSel');
+  if(!s.options.length){TBL.forEach(function(t){var o=document.createElement('option');o.value=t[0];o.textContent=t[1];s.appendChild(o);});
+    s.onchange=function(){tbCur=s.value;tbData=null;$('tbFile').value='';show('tbPrev',false);$('tbInfo').textContent='';say('tbMsg','');tbShow();};}
+  Promise.all(TBL.map(function(t){return db.collection('series').doc('tableau_'+t[0]).get().then(function(d){var x=d.exists?d.data():null;tbSt[t[0]]=(x&&x.n>=1)?x:null;});}))
+   .then(tbShow).catch(function(e){say('tbMsg',esc(errTxt(e)),'bad');});
+}
+function tbMeta(f){return new Promise(function(res){
+  var v=document.createElement('video'),u=URL.createObjectURL(f),d=false;
+  function end(x){if(d)return;d=true;try{URL.revokeObjectURL(u);}catch(e){}res(x);}
+  v.preload='metadata';v.onloadedmetadata=function(){end(isFinite(v.duration)?v.duration:0);};v.onerror=function(){end(0);};
+  setTimeout(function(){end(0);},8000);v.src=u;
+});}
+function tbCompress(f,onProg){
+  return new Promise(function(res,rej){
+    var mime=ecMime();
+    var cv=document.createElement('video');
+    if(!mime||(!cv.captureStream&&!HTMLCanvasElement.prototype.captureStream)){rej(new Error('nosupport'));return;}
+    var url=URL.createObjectURL(f),done=false,rec=null,timer=null,actx=null;
+    cv.src=url;cv.playsInline=true;cv.setAttribute('playsinline','');cv.preload='auto';cv.muted=false;
+    cv.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';
+    document.body.appendChild(cv);
+    function clean(){done=true;if(timer)clearInterval(timer);try{cv.pause();}catch(e){}try{URL.revokeObjectURL(url);}catch(e){}if(cv.parentNode)cv.parentNode.removeChild(cv);try{if(actx)actx.close();}catch(e){}}
+    function fail(m){if(done)return;clean();rej(new Error(m));}
+    cv.onerror=function(){fail('Cette vidéo n’est pas lisible par ce téléphone.');};
+    cv.onloadedmetadata=function(){
+      var vw=cv.videoWidth,vh=cv.videoHeight,dur=cv.duration;
+      if(!vw||!vh||!isFinite(dur)||dur<=0){fail('Cette vidéo n’est pas lisible par ce téléphone.');return;}
+      var T=Math.min(dur,TBSEC),W=360,H=540;
+      var vbps=Math.floor(TBTARGET*8/T-56000);vbps=Math.max(150000,Math.min(1500000,vbps));
+      var cn=document.createElement('canvas');cn.width=W;cn.height=H;var cx=cn.getContext('2d');
+      var st=cn.captureStream(24);
+      try{
+        var AC=window.AudioContext||window.webkitAudioContext;
+        if(AC){actx=new AC();var src=actx.createMediaElementSource(cv),dst=actx.createMediaStreamDestination();src.connect(dst);dst.stream.getAudioTracks().forEach(function(t){st.addTrack(t);});if(actx.resume)actx.resume();}
+      }catch(e){}
+      try{rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:vbps,audioBitsPerSecond:48000});}
+      catch(e){try{rec=new MediaRecorder(st,{mimeType:mime});}catch(e2){fail('nosupport');return;}}
+      var ch=[];
+      rec.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data);};
+      rec.onstop=function(){
+        if(done)return;var cut=dur>TBSEC+0.3;var m=(rec.mimeType||mime).split(';')[0];
+        var blob=new Blob(ch,{type:m});clean();res({blob:blob,w:W,h:H,dur:T,cut:cut,mime:m});
+      };
+      rec.start(500);
+      cv.currentTime=0;
+      var p=cv.play();if(p&&p.catch)p.catch(function(){fail('Le téléphone a refusé de lire la vidéo. Touche à nouveau le fichier.');});
+      timer=setInterval(function(){
+        if(done)return;
+        try{var k=Math.max(W/vw,H/vh),dw=vw*k,dh=vh*k;cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.drawImage(cv,(W-dw)/2,(H-dh)/2,dw,dh);}catch(e){}
+        if(onProg)onProg(Math.min(99,Math.round(cv.currentTime/T*100)));
+        if(cv.ended||cv.currentTime>=T-0.05){clearInterval(timer);timer=null;cv.pause();setTimeout(function(){if(rec&&rec.state!=='inactive')rec.stop();},80);}
+      },1000/24);
+    };
+  });
+}
+function tbReady(b,blobOrFile,info){
+  tbData=b;tbShow();
+  var v=$('tbPrev');v.src=URL.createObjectURL(blobOrFile);show('tbPrev',true);
+  $('tbInfo').textContent=info;
+}
+$('tbFile').onchange=function(){
+  var f=this.files&&this.files[0];tbData=null;show('tbPrev',false);$('tbInfo').textContent='';say('tbMsg','');
+  if(!f){tbShow();return;}
+  if(tbBusy)return;
+  tbBusy=true;$('tbFile').disabled=true;$('tbSave').disabled=true;$('tbSel').disabled=true;
+  function endBusy(){tbBusy=false;$('tbFile').disabled=false;$('tbSave').disabled=false;$('tbSel').disabled=false;}
+  tbMeta(f).then(function(dur){
+    if(dur>0&&dur<=TBSEC+0.3&&f.size<=700*1024){
+      return readDataURL(f).then(function(d){
+        var b=d.split(',')[1]||'';if(!b)throw new Error('Lecture du fichier impossible');
+        tbReady(b,f,Math.round(dur*10)/10+' s · '+kb(f.size)+' Ko (déjà assez léger)');
+        say('tbMsg','Vidéo prête. Touche « Envoyer la vidéo ».','ok');
+      });
+    }
+    say('tbMsg','Je prépare la vidéo : coupée à '+TBSEC+' secondes et réduite. Ça dure à peu près '+TBSEC+' secondes. <b>Reste sur cette page, écran allumé.</b> <span id="tbPct">0 %</span>','info');
+    return tbCompress(f,function(p){var e=$('tbPct');if(e)e.textContent=p+' %';}).then(function(r){
+      if(r.blob.size>TBRAW)throw new Error('Après réduction, la vidéo pèse encore '+kb(r.blob.size)+' Ko. Essaie une autre vidéo.');
+      return readDataURL(r.blob).then(function(d){
+        var b=d.split(',')[1]||'';
+        if(!b||b.length>TBCH*TBMAX)throw new Error('La vidéo réduite est encore trop lourde. Essaie une autre vidéo.');
+        tbReady(b,r.blob,Math.round(r.dur*10)/10+' s · '+r.w+' × '+r.h+' · '+kb(r.blob.size)+' Ko');
+        var warn=r.mime.indexOf('mp4')<0?' Format WebM : si un visiteur sur iPhone ne voit pas la vidéo, refais-la dans CapCut en MP4.':'';
+        say('tbMsg','Vidéo prête'+(r.cut?' (les '+TBSEC+' premières secondes sont gardées)':'')+'. Touche « Envoyer la vidéo ».'+warn,'ok');
+      });
+    });
+  }).catch(function(e){
+    $('tbFile').value='';tbData=null;tbShow();
+    if(e.message==='nosupport')say('tbMsg','Ce navigateur ne sait pas réduire la vidéo. Dans CapCut, coupe-la à 7 secondes et exporte en qualité moyenne (format vertical), puis recommence.','bad');
+    else say('tbMsg',esc(e.message),'bad');
+  }).then(endBusy);
+};
+$('tbSave').onclick=function(){
+  if(!tbData){say('tbMsg','Choisis d’abord une vidéo.','bad');return;}
+  var id=tbCur,b=tbData,n=Math.ceil(b.length/TBCH),oldN=(tbSt[id]&&tbSt[id].n)||0,k=kb(b.length*0.75);
+  var ref=db.collection('series').doc('tableau_'+id);
+  $('tbSave').disabled=true;$('tbDel').disabled=true;say('tbMsg','Envoi en cours…','info');
+  var p=ref.set({n:0,updated:Date.now()});
+  for(var i=0;i<n;i++){(function(i){p=p.then(function(){
+    say('tbMsg','Envoi '+(i+1)+' / '+n+'… ne ferme pas la page.','info');
+    return db.collection('media').doc('tableau_'+id+'_'+i).set({d:b.slice(i*TBCH,(i+1)*TBCH)});
+  });})(i);}
+  p=p.then(function(){return ref.set({n:n,mime:'video/mp4',kb:k,updated:Date.now()});});
+  p=p.then(function(){
+    if(oldN>n){var b2=db.batch();for(var i=n;i<oldN;i++)b2.delete(db.collection('media').doc('tableau_'+id+'_'+i));return b2.commit();}
+  });
+  p.then(function(){
+    tbSt[id]={n:n,kb:k};tbData=null;$('tbFile').value='';show('tbPrev',false);$('tbInfo').textContent='';tbShow();
+    say('tbMsg','Vidéo enregistrée sur « '+esc(tbName(id))+' ». Elle jouera dès le prochain chargement de la visite.','ok');
+  }).catch(function(e){say('tbMsg',esc(errTxt(e)),'bad');tbInit();})
+   .then(function(){$('tbSave').disabled=false;$('tbDel').disabled=false;});
+};
+$('tbDel').onclick=function(){
+  if(!this.dataset.sure){var t=this;t.dataset.sure='1';t.textContent='Touche encore pour confirmer';setTimeout(function(){delete t.dataset.sure;t.textContent='Retirer la vidéo';},4000);return;}
+  delete this.dataset.sure;this.textContent='Retirer la vidéo';
+  var id=tbCur,b=db.batch();b.delete(db.collection('series').doc('tableau_'+id));
+  for(var i=0;i<TBMAX;i++)b.delete(db.collection('media').doc('tableau_'+id+'_'+i));
+  b.commit().then(function(){tbSt[id]=null;tbData=null;$('tbFile').value='';show('tbPrev',false);tbShow();say('tbMsg','Vidéo retirée du tableau « '+esc(tbName(id))+' ».','ok');})
+   .catch(function(e){say('tbMsg',esc(errTxt(e)),'bad');});
 };
 
 /* ---------- vidéo du grand écran (series/ecran + media/ecran_0..n) ---------- */
