@@ -322,7 +322,7 @@ $('fVid').onchange=function(){
     });
   }
   tbMeta(f).then(function(dur){
-    if(dur>0&&dur<=FVSEC+0.3&&f.size<=600*1024){
+    if(dur>0&&dur<=FVSEC+0.3&&f.size<=690*1024){
       return readDataURL(f).then(function(d){
         if(d.indexOf('data:video')!==0)d='data:video/mp4;base64,'+d.split(',')[1];
         newVid=d;delVid=false;statusTxt();say('emsg','Vidéo prête ('+kb(f.size)+' Ko). Touche « Enregistrer le tome ».','ok');
