@@ -1277,7 +1277,7 @@ if(!o){o=document.createElement('div');o.id='ipanel';o.style.cssText='position:f
  +'</div><div style="padding:10px 14px 14px"><button id="ipX" style="width:100%;padding:12px 10px;border-radius:999px;border:1.5px solid #d9b862;background:#d9b862;color:#2a1a10;font:700 15px Georgia,serif">J’ai compris</button></div></div>';
  o.innerHTML=h;document.body.appendChild(o);o.querySelector('#ipX').onclick=()=>{o.style.display='none';};}
 o.style.display='flex';};
-window.__openShop=function(){try{track('tablette_sur_mesure');}catch(e){}try{cling();}catch(e){}
+window.__openShop=function(){if(!document.getElementById('cdpBlinkCss')){const st=document.createElement('style');st.id='cdpBlinkCss';st.textContent='@keyframes cdpBlink{0%,100%{box-shadow:0 0 0 0 rgba(255,214,120,0);filter:brightness(.85)}50%{box-shadow:0 0 16px 4px rgba(255,214,120,.95);filter:brightness(1.3)}}';document.head.appendChild(st);}try{track('tablette_sur_mesure');}catch(e){}try{cling();}catch(e){}
 const BEACONS='https://beacons.ai/le_cercle_des_plumes';
 const MAIL='le.cercle.des.plumes2026@gmail.com';
 const CAT=[{n:'Roman inventé',s:'20 questions',p:[[19.90],[29.90],[39.90]]},{n:'Roman de ma vie',s:'35 questions',p:[[29.90],[39.90],[49.90]]}];
@@ -1306,9 +1306,9 @@ if(!o){o=document.createElement('div');o.id='spanel';
  const render=()=>{body.innerHTML='';
   const gb=document.createElement('div');gb.style.cssText='margin:8px 0 2px;padding:10px 12px;border:1.5px solid #6fe58a;border-radius:12px;background:rgba(111,229,138,.10);text-align:center;font-size:14px;line-height:1.45;color:#f6e3b0';gb.innerHTML='🎁 <b style="color:#6fe58a">Ton cadeau : le roman de 80 pages, offert.</b><br>Pour le recevoir, touche le bouton <b>« Voir les questions »</b> en bas, réponds, puis envoie tes réponses par e-mail.';body.appendChild(gb);
   body.appendChild(H('1 · TON ROMAN'));
-  const r1=document.createElement('div');r1.style.cssText='display:flex;gap:8px';CAT.forEach((c,i)=>r1.appendChild(chip(c.n,S.c===i,()=>{S.c=i;render();},c.s)));body.appendChild(r1);
+  const r1=document.createElement('div');r1.style.cssText='display:flex;gap:8px';CAT.forEach((c,i)=>{const b=chip((S.c===i?'✓ ':'')+c.n,true,()=>{S.c=i;render();},c.s);b.style.animation='cdpBlink 1.1s ease-in-out infinite';r1.appendChild(b);});body.appendChild(r1);
   body.appendChild(H('2 · LA LONGUEUR'));
-  const r2=document.createElement('div');r2.style.cssText='display:flex;gap:8px';LEN.forEach((l,i)=>r2.appendChild(chip(l[0],S.l===i,()=>{S.l=i;render();},l[1].replace('environ ',''))));body.appendChild(r2);
+  const r2=document.createElement('div');r2.style.cssText='display:flex;gap:8px';LEN.forEach((l,i)=>r2.appendChild(chip(l[0],S.l===i,()=>{S.l=i;render();},i===0?'80 pages · 🎁 offert':l[1].replace('environ ',''))));body.appendChild(r2);
   body.appendChild(H('3 · CE QUE TU REÇOIS'));
   const P=CAT[S.c].p[S.l];
   const pk=document.createElement('div');pk.style.cssText='padding:10px 12px;border:1.5px solid #d9b862;border-radius:12px;background:rgba(217,184,98,.10)';pk.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-weight:700"><span>✓ Pack numérique complet</span><span>'+(isG(0)?off(P[0],false):eur(P[0]))+'</span></div><div style="margin-top:6px;font-size:13px;color:#e8d3a0;line-height:1.55">• Ton roman en EPUB (lecture numérique)<br>• Ton roman en PDF<br>• La couverture avant et la 4<sup>e</sup> de couverture<br>• Le lecteur numérique interactif avec narration audio</div><div style="margin-top:6px;font-size:12.5px;color:#e8c775;font-style:italic">Livre imprimé non compris : tu peux le faire imprimer toi-même (par exemple sur Amazon KDP).</div>';body.appendChild(pk);
