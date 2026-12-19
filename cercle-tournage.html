@@ -1502,7 +1502,7 @@ function frame(){requestAnimationFrame(frame);if(!window.__ready)return;const dt
 addEventListener('resize',()=>{ren.setSize(innerWidth,innerHeight);fit();});
 window.addEventListener('error',e=>{const l=$('load');if(l)l.innerHTML='Erreur : '+(e.message||'?')+'<br>'+String(e.filename||'').slice(-30)+' l.'+e.lineno;});window.addEventListener('unhandledrejection',e=>{const l=$('load');if(l)l.innerHTML='Erreur : '+String(e.reason&&e.reason.message||e.reason).slice(0,200);});
 
-/* ====== SALLE DE TOURNAGE : guide semi-automatique ======
+/* ====== SALLE DE TOURNAGE : visite automatique ======
    Double toucher en bas à DROITE = arrêt suivant ; en bas à GAUCHE = arrêt précédent.
    Tout reste cliquable à chaque arrêt. Rien ne s'affiche à l'écran. */
 (function(){
@@ -1523,13 +1523,14 @@ window.addEventListener('error',e=>{const l=$('load');if(l)l.innerHTML='Erreur :
   {n:'Roman sur mesure',  x:2.0,  z:-21.4, yaw:-1.571, p:.08},
   {n:'Grand écran',       x:0,    z:-20.5, yaw:0,      p:.06}
  ];
- let gi=0,fl=null,tLast=performance.now();
+ const W_=[4,9,5,5,6,6,5,40,20,12,10,6,6,15,25];
+ let gi=0,fl=null,tLast=performance.now(),dwell=4,lastT=0,auto=true;
  const ez=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
  const adiff=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
  function busy(){try{return (typeof TABOPEN!=='undefined'&&TABOPEN)||lvOpen||mode!=='free';}catch(e){return true;}}
  function go(i){
   if(busy())return;i=Math.max(0,Math.min(ST.length-1,i));if(i===gi&&!fl)return;
-  gi=i;const s=ST[i];
+  gi=i;const s=ST[i];dwell=W_[i]||8;
   const P=[[me.x,me.z]];
   if(Math.abs(me.x)>.9)P.push([0,me.z]);
   if(Math.abs(s.x)>.9&&(P[P.length-1][0]!==0||P[P.length-1][1]!==s.z))P.push([0,s.z]);
@@ -1541,6 +1542,7 @@ window.addEventListener('error',e=>{const l=$('load');if(l)l.innerHTML='Erreur :
  function step(){
   requestAnimationFrame(step);
   const now=performance.now(),dt=Math.min(.05,(now-tLast)/1000);tLast=now;
+  if(mode==='free'&&!fl&&auto&&!busy()&&now-lastT>5000){dwell-=dt;if(dwell<=0&&gi<ST.length-1)go(gi+1);}
   if(!fl||mode!=='free')return;
   fl.t+=dt;const k=ez(fl.t/fl.d),d=fl.L*k;
   let j=1;while(j<fl.C.length-1&&d>fl.C[j])j++;
@@ -1554,7 +1556,7 @@ window.addEventListener('error',e=>{const l=$('load');if(l)l.innerHTML='Erreur :
  requestAnimationFrame(step);
  /* double toucher dans les coins du bas (invisible, ne bloque aucun bouton) */
  let tap1=null;
- addEventListener('pointerdown',e=>{window.__gp={x:e.clientX,y:e.clientY,t:e.timeStamp};},true);
+ addEventListener('pointerdown',e=>{lastT=performance.now();window.__gp={x:e.clientX,y:e.clientY,t:e.timeStamp};},true);
  addEventListener('pointerup',e=>{
   const g=window.__gp;if(!g)return;const t=e.timeStamp;
   if(t-g.t>450||Math.hypot(e.clientX-g.x,e.clientY-g.y)>14)return;
@@ -1563,7 +1565,7 @@ window.addEventListener('error',e=>{const l=$('load');if(l)l.innerHTML='Erreur :
   if(tap1&&tap1.side===side&&t-tap1.t<800){tap1=null;go(gi+side);}else tap1={side,t};
  },true);
  window.__gGo=go;window.__gStops=ST;window.__gIdx=()=>gi;window.__gFly=()=>!!fl;
- window.__gStart=function(){gi=0;fl=null;};
+ window.__gStart=function(){gi=0;fl=null;dwell=W_[0];lastT=performance.now();};
 })();
 
 build().then(()=>{PADS_=window.__PADS;POSTS_=window.__POSTS;window.__ready=true;fit();apply(pose(0));$('load').style.display='none';$('go').disabled=false;frame();});
