@@ -1657,11 +1657,11 @@ try{const bt=document.createElement('button');bt.id='musbtn';bt.setAttribute('ar
  bt.addEventListener('pointerdown',e=>e.stopPropagation());bt.addEventListener('pointerup',e=>e.stopPropagation());document.body.appendChild(bt);}catch(e){}
  const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');musicEl=a;musVol();
  let L=[];
- try{L=(await fbList('music')).filter(x=>x.hm&&+x.n>=1&&+x.n<=5).sort((p,q)=>+p.n-+q.n);}catch(e){}
+ L=[{n:'salle'}];
  if(!L.length){L=[{n:'noel'}];MUSK=.25;musVol();}
  if(!L.length)return;
  const U={};let i=0,bad=0;
- const load=async n=>{if(n==='noel')return 'musique-celesta.mp3';const m=(window.__lang==='en'&&(+n===1||+n===2))?(+n===1?5:4):n;if(!U[m]){const d=await medGet('music_m'+m);if(d)U[m]=d;}if(!U[m]&&m!==n&&window.__lang!=='en'){if(!U[n]){const d=await medGet('music_m'+n);if(d)U[n]=d;}return U[n]||'';}return U[m]||'';};
+ const load=async n=>{if(n==='salle')return 'musique-salle.mp3';if(n==='noel')return 'musique-celesta.mp3';const m=(window.__lang==='en'&&(+n===1||+n===2))?(+n===1?5:4):n;if(!U[m]){const d=await medGet('music_m'+m);if(d)U[m]=d;}if(!U[m]&&m!==n&&window.__lang!=='en'){if(!U[n]){const d=await medGet('music_m'+n);if(d)U[n]=d;}return U[n]||'';}return U[m]||'';};
  const playN=async()=>{
   const x=L[i%L.length];const d=await load(x.n);
   if(!d){bad++;i++;if(bad<=L.length*2)setTimeout(playN,400);return;}
